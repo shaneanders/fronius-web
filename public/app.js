@@ -10,6 +10,7 @@ const SERVER_UNREACHABLE = "Can't reach the Fronius web server"
 let pollSeconds = 30
 let timer = null
 let lastSoc = undefined
+let refreshing = 0
 
 // Icons that never change, set from the model so the glyphs live in one place.
 $("solar-icon").textContent = Model.ICON_SOLAR
@@ -57,8 +58,15 @@ function render(snapshot, serverError) {
   updateFavicon(live ? live.soc : null)
 }
 
+// refresh: ask the server for a fresh Reading rather than its latest one.
+// Used for the first load (so a pull-to-reload is fresh), returning to the
+// page, a tap on the percentage and the `r` key.
 async function load(refresh = false) {
   clearTimeout(timer)
+  const hero = $("hero")
+  // Shown for at least a moment, so a quick answer still reads as a response.
+  const dimmed = refresh ? new Promise((r) => setTimeout(r, 300)) : null
+  if (refresh) { refreshing++; hero.classList.add("refreshing") }
   try {
     const res = await fetch(refresh ? "/api/state?refresh" : "/api/state", { cache: "no-store" })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -68,6 +76,7 @@ async function load(refresh = false) {
   } catch {
     render(null, SERVER_UNREACHABLE)
   }
+  if (dimmed) dimmed.then(() => { if (--refreshing === 0) hero.classList.remove("refreshing") })
   schedule()
 }
 
@@ -100,9 +109,13 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "r" || event.key === "R") load(true)
 })
 
+$("hero").addEventListener("click", () => load(true))
+
+// Coming back to the tab, or reopening the home screen app (which has no
+// pull-to-reload), shows a fresh reading.
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") load()
+  if (document.visibilityState === "visible") load(true)
   else clearTimeout(timer)
 })
 
-load()
+load(true)

@@ -45,3 +45,7 @@ fonts:
         --layout-features='*' --flavor=woff2 \
         --output-file="public/fonts/JetBrainsMonoNerdFont-$weight.woff2"
     done
+
+# Redraw the app icons in public/icons (needs the font installed and uv)
+icons:
+    uv run -q scripts/make-icons.py /usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf public/icons

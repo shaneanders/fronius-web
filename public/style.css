@@ -38,7 +38,12 @@ body {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 1rem;
+  /* Full screen from the home screen: keep clear of the notch and home bar. */
+  padding:
+    max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
 }
 
 .card {
@@ -59,6 +64,19 @@ h1, h2, p, dl, dd { margin: 0; }
   line-height: 1.15;
   white-space: nowrap;
 }
+
+/* The percentage is the refresh button (tap, click, or `r` anywhere). */
+.hero button {
+  all: unset;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 150ms ease-out;
+}
+
+/* Dims while a fresh reading is on its way. */
+.hero button.refreshing { opacity: 0.45; }
+.hero button:focus-visible { outline: 1px solid var(--border); outline-offset: 4px; }
 
 .headline {
   color: var(--muted);
@@ -107,7 +125,7 @@ dt {
 
 dd {
   text-align: right;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Fixed icon column so names line up whatever the glyph's width. */
@@ -115,4 +133,17 @@ dd {
   display: inline-block;
   width: 1.65rem;
   color: var(--foreground);
+}
+
+/* Phones: give the rows the width so values stay on one line. */
+@media (max-width: 30rem) {
+  body {
+    padding:
+      max(0.5rem, env(safe-area-inset-top))
+      max(0.5rem, env(safe-area-inset-right))
+      max(0.5rem, env(safe-area-inset-bottom))
+      max(0.5rem, env(safe-area-inset-left));
+  }
+  .card { padding: 1.25rem 1.1rem 1.35rem; }
+  .row { gap: 0.6rem; }
 }

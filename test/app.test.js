@@ -21,11 +21,16 @@ before(async () => {
 after(() => server.close())
 
 test("serves the page, model and fonts", async () => {
-  for (const [path, type] of [["/", "text/html"], ["/app.js", "text/javascript"], ["/model.js", "text/javascript"], ["/fonts/JetBrainsMonoNerdFont-Regular.woff2", "font/woff2"]]) {
+  for (const [path, type] of [["/", "text/html"], ["/app.js", "text/javascript"], ["/model.js", "text/javascript"], ["/fonts/JetBrainsMonoNerdFont-Regular.woff2", "font/woff2"], ["/icons/apple-touch-icon.png", "image/png"], ["/manifest.webmanifest", "application/manifest+json"]]) {
     const res = await fetch(base + path)
     assert.equal(res.status, 200, path)
     assert.ok(res.headers.get("content-type").startsWith(type), path)
   }
+})
+
+test("manifest points at icons that exist", async () => {
+  const manifest = await (await fetch(base + "/manifest.webmanifest")).json()
+  for (const icon of manifest.icons) assert.equal((await fetch(base + icon.src)).status, 200, icon.src)
 })
 
 test("/api/state returns the snapshot", async () => {

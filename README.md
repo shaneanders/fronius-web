@@ -51,8 +51,13 @@ Compose). There is no settings page, so nobody on the network can change them.
 
 ## Using the page
 
-It refreshes itself every poll interval, and when the tab comes back into view.
-Press `r` for a fresh reading now. The tab title and icon show the charge.
+It refreshes itself every poll interval, and with a fresh reading whenever it
+is loaded or comes back into view. Tap the percentage (or press `r`) for a fresh
+reading now. The tab title and icon show the charge.
+
+On an iPhone, open it in Safari and use **Share → Add to Home Screen**: it gets
+the battery icon and opens full screen like an app. Android's **Install app**
+works the same way.
 
 ## How it works
 
@@ -92,7 +97,8 @@ just build                  # docker image for this machine
 The icons are Nerd Font glyphs. `public/fonts/` holds JetBrainsMono Nerd Font
 subset to Latin plus the icons in `public/model.js`, so the page looks the same
 on devices without the font. After adding an icon, run `just fonts` (needs the
-font installed and `uv`).
+font installed and `uv`). `just icons` redraws the home screen and tab icons in
+`public/icons/` the same way.
 
 ## Release
 

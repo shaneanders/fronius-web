@@ -8,6 +8,8 @@ const TYPES = {
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json",
 }
 
 // Every file under publicDir is read once at startup and served from memory.
@@ -53,9 +55,9 @@ export function createApp({ poller, files, pollSeconds }) {
 
     const file = files.get(url.pathname)
     if (!file) return send(res, 404, { "Content-Type": "text/plain" }, "Not found\n", req)
-    // Fonts never change between releases of the same name; the rest is small
-    // and revalidated so an upgrade shows up on the next load.
-    const cache = file.type === "font/woff2" ? "public, max-age=604800" : "no-cache"
+    // Fonts and icons rarely change; the rest is small and revalidated so an
+    // upgrade shows up on the next load.
+    const cache = file.type === "font/woff2" || file.type === "image/png" ? "public, max-age=604800" : "no-cache"
     return send(res, 200, { "Content-Type": file.type, "Cache-Control": cache }, file.body, req)
   }
 }

@@ -2,17 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16161e">
   <title>Fronius</title>
-  <link rel="icon" id="favicon" href="data:,">
+  <link rel="icon" id="favicon" type="image/png" href="/icons/favicon-32.png">
+  <!-- Home screen: opens full screen like an app, under a dark status bar. -->
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Fronius">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="/fonts/JetBrainsMonoNerdFont-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <main class="card" aria-live="polite">
-    <h1 class="hero" id="hero"></h1>
+    <h1 class="hero"><button type="button" id="hero" title="Refresh (r)"></button></h1>
     <p class="headline" id="headline"></p>
     <p class="backup" id="backup" hidden>Grid outage: running on backup power</p>
 
