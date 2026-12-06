@@ -119,9 +119,9 @@ $("hero").addEventListener("click", () => load(true))
 // Settings: the Theme, swapped in for the readings behind the gear, as in the
 // widget. The server already drew the page in the saved Theme.
 
-const GEAR = "󰒓"
-const CLOSE = "󰅖"
-const MARK = "●"
+const GEAR = Model.ICON_GEAR
+const CLOSE = Model.ICON_CLOSE
+const MARK = Model.ICON_MARK
 
 function showSettings(show) {
   document.querySelector(".card").classList.toggle("settings-open", show)

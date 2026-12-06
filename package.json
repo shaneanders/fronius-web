@@ -1,6 +1,6 @@
 {
   "name": "fronius-web",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Read-only Fronius inverter stats in a web page, after omarchy-fronius",
   "private": true,
   "type": "module",

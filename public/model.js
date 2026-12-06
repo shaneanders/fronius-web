@@ -10,6 +10,9 @@ export const ICON_UNKNOWN = "󱤂"     // md-home_battery_outline
 export const ICON_ENERGY = "󱐋"      // md-lightning_bolt
 export const ICON_TEMPERATURE = "󰔏"
 export const ICON_INFO = "󰋽"
+export const ICON_GEAR = "󰒓"      // md-cog: opens settings
+export const ICON_CLOSE = "󰅖"     // md-close: leaves settings
+export const ICON_MARK = "●"           // marks the current Theme
 
 // Below this a reading is noise, not a flow worth naming.
 export const IDLE_WATTS = 50
