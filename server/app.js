@@ -1,0 +1,72 @@
+import { readdirSync, readFileSync, statSync } from "node:fs"
+import { join, relative, sep } from "node:path"
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+  ".svg": "image/svg+xml",
+}
+
+// Every file under publicDir is read once at startup and served from memory.
+// Only those exact paths are ever served, so a request can't reach anything
+// else on disk.
+export function loadStatic(publicDir) {
+  const files = new Map()
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name)
+      if (statSync(path).isDirectory()) { walk(path); continue }
+      const ext = name.slice(name.lastIndexOf("."))
+      if (!TYPES[ext]) continue
+      const urlPath = "/" + relative(publicDir, path).split(sep).join("/")
+      files.set(urlPath, { type: TYPES[ext], body: readFileSync(path) })
+    }
+  }
+  walk(publicDir)
+  files.set("/", files.get("/index.html"))
+  return files
+}
+
+// The page's poller interval, sent with the state so the page keeps pace with
+// the server rather than guessing.
+export function createApp({ poller, files, pollSeconds }) {
+  return async function handle(req, res) {
+    const url = new URL(req.url, "http://localhost")
+
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      return send(res, 405, { Allow: "GET, HEAD", "Content-Type": "text/plain" }, "Method not allowed\n", req)
+    }
+
+    if (url.pathname === "/healthz") {
+      return send(res, 200, { "Content-Type": "text/plain", "Cache-Control": "no-store" }, "ok\n", req)
+    }
+
+    if (url.pathname === "/api/state") {
+      // ?refresh asks for a fresh Reading (the page's `r` key).
+      if (url.searchParams.has("refresh")) await poller.refreshIfOlderThan(2000)
+      const body = JSON.stringify({ ...poller.snapshot(), pollSeconds })
+      return send(res, 200, { "Content-Type": "application/json", "Cache-Control": "no-store" }, body, req)
+    }
+
+    const file = files.get(url.pathname)
+    if (!file) return send(res, 404, { "Content-Type": "text/plain" }, "Not found\n", req)
+    // Fonts never change between releases of the same name; the rest is small
+    // and revalidated so an upgrade shows up on the next load.
+    const cache = file.type === "font/woff2" ? "public, max-age=604800" : "no-cache"
+    return send(res, 200, { "Content-Type": file.type, "Cache-Control": cache }, file.body, req)
+  }
+}
+
+function send(res, status, headers, body, req) {
+  res.writeHead(status, {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "Content-Length": Buffer.byteLength(body),
+    ...headers,
+  })
+  res.end(req.method === "HEAD" ? undefined : body)
+}

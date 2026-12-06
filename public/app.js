@@ -1,0 +1,108 @@
+import * as Model from "./model.js"
+
+// Shows the server's latest snapshot, laid out like the widget's Panel.qml.
+// The server does all talking to the inverter; this only asks the server.
+
+const $ = (id) => document.getElementById(id)
+
+const SERVER_UNREACHABLE = "Can't reach the Fronius web server"
+
+let pollSeconds = 30
+let timer = null
+let lastSoc = undefined
+
+// Icons that never change, set from the model so the glyphs live in one place.
+$("solar-icon").textContent = Model.ICON_SOLAR
+$("battery-icon").textContent = Model.ICON_BATTERY
+$("home-icon").textContent = Model.ICON_HOME
+$("energy-icon").textContent = Model.ICON_ENERGY
+$("temperature-icon").textContent = Model.ICON_TEMPERATURE
+$("info-icon").textContent = Model.ICON_INFO
+
+function render(snapshot, serverError) {
+  const live = snapshot ? snapshot.live : null
+  const storage = snapshot ? snapshot.storage : null
+  const error = serverError || (snapshot ? snapshot.error : "")
+
+  $("hero").textContent = Model.label(live)
+
+  const headline = serverError
+    ? SERVER_UNREACHABLE
+    : Model.headline(live, error, snapshot.estimate, snapshot.reservePercent)
+  $("headline").textContent = headline
+  $("headline").classList.toggle("error", error !== "")
+
+  $("backup").hidden = !(live && live.backupMode)
+
+  $("flow").hidden = !live
+  if (live) {
+    $("solar").textContent = Model.formatPower(live.solarPower)
+    $("battery").textContent = Model.batteryFlow(live)
+    $("home").textContent = Model.formatPower(live.homePower)
+    $("grid-icon").textContent = Model.gridIcon(live)
+    $("grid").textContent = Model.gridFlow(live)
+  }
+
+  $("details").hidden = !storage
+  if (storage) {
+    $("stored").textContent = Model.storedText(storage, live)
+    $("stored-row").hidden = $("stored").textContent === ""
+    $("temperature").textContent = Model.temperatureText(storage)
+    $("temperature-row").hidden = storage.temperature === null
+    $("model").textContent = storage.model
+    $("model-row").hidden = storage.model === ""
+  }
+
+  document.title = live ? `${Math.round(live.soc)}% · Fronius` : "Fronius"
+  updateFavicon(live ? live.soc : null)
+}
+
+async function load(refresh = false) {
+  clearTimeout(timer)
+  try {
+    const res = await fetch(refresh ? "/api/state?refresh" : "/api/state", { cache: "no-store" })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const snapshot = await res.json()
+    pollSeconds = snapshot.pollSeconds || pollSeconds
+    render(snapshot, "")
+  } catch {
+    render(null, SERVER_UNREACHABLE)
+  }
+  schedule()
+}
+
+function schedule() {
+  clearTimeout(timer)
+  // A hidden tab doesn't need updating; it catches up when shown again.
+  if (document.visibilityState === "visible") timer = setTimeout(load, pollSeconds * 1000)
+}
+
+// The bar icon, drawn with the Nerd Font so the tab shows the same glyph, and
+// outlined when there's no reading.
+async function updateFavicon(soc) {
+  const key = soc === null ? null : Math.round(soc)
+  if (key === lastSoc) return
+  lastSoc = key
+  await document.fonts.load('48px "JetBrainsMono Nerd Font"', Model.ICON_BATTERY)
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = 64
+  const ctx = canvas.getContext("2d")
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--border").trim() || "#7aa2f7"
+  ctx.font = '56px "JetBrainsMono Nerd Font"'
+  ctx.textAlign = "center"
+  ctx.textBaseline = "middle"
+  ctx.fillText(Model.barIcon(soc === null ? null : { soc }), 32, 34)
+  $("favicon").href = canvas.toDataURL("image/png")
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+  if (event.key === "r" || event.key === "R") load(true)
+})
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") load()
+  else clearTimeout(timer)
+})
+
+load()

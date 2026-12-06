@@ -1,0 +1,13 @@
+{
+  "name": "fronius-web",
+  "version": "1.0.0",
+  "description": "Read-only Fronius inverter stats in a web page, after omarchy-fronius",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/main.js",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+test
+node_modules
+README.md
+GLOSSARY.md
+docs
+Justfile
+compose.yaml

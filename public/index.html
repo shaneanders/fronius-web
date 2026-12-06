@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Fronius</title>
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="preload" href="/fonts/JetBrainsMonoNerdFont-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <h1 class="hero" id="hero"></h1>
+    <p class="headline" id="headline"></p>
+    <p class="backup" id="backup" hidden>Grid outage: running on backup power</p>
+
+    <section id="flow" hidden>
+      <hr>
+      <h2>POWER FLOW</h2>
+      <dl>
+        <div class="row"><dt><span class="icon" id="solar-icon"></span>Solar</dt><dd id="solar"></dd></div>
+        <div class="row"><dt><span class="icon" id="battery-icon"></span>Battery</dt><dd id="battery"></dd></div>
+        <div class="row"><dt><span class="icon" id="home-icon"></span>Home</dt><dd id="home"></dd></div>
+        <div class="row"><dt><span class="icon" id="grid-icon"></span>Grid</dt><dd id="grid"></dd></div>
+      </dl>
+    </section>
+
+    <section id="details" hidden>
+      <hr>
+      <h2>BATTERY</h2>
+      <dl>
+        <div class="row" id="stored-row"><dt><span class="icon" id="energy-icon"></span>Stored</dt><dd id="stored"></dd></div>
+        <div class="row" id="temperature-row"><dt><span class="icon" id="temperature-icon"></span>Temperature</dt><dd id="temperature"></dd></div>
+        <div class="row" id="model-row"><dt><span class="icon" id="info-icon"></span>Model</dt><dd id="model"></dd></div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>
