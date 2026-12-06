@@ -1,4 +1,6 @@
-/* Tokyo Night, as in the widget's preview. Swap this block to retheme. */
+/* Themes. Tokyo Night, as in the widget's preview, is the default; the server
+   puts data-theme on <html> for any other. Each theme's --page is also in
+   themes.js, for the browser's theme-color. */
 :root {
   --background: #1a1b26;
   --page: #16161e;
@@ -7,6 +9,17 @@
   --border: #7aa2f7;
   --separator: #3b3f5c;
   --urgent: #f7768e;
+}
+
+/* Omarchy's Ristretto. */
+[data-theme="ristretto"] {
+  --background: #2c2525;
+  --page: #211b1b;
+  --foreground: #e6d9db;
+  --muted: #b1a7a8;       /* Qt.darker(foreground, 1.3) */
+  --border: #f38d70;
+  --separator: #403e41;
+  --urgent: #fd6883;
 }
 
 @font-face {
@@ -77,6 +90,45 @@ h1, h2, p, dl, dd { margin: 0; }
 /* Dims while a fresh reading is on its way. */
 .hero button.refreshing { opacity: 0.45; }
 .hero button:focus-visible { outline: 1px solid var(--border); outline-offset: 4px; }
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+/* Swaps the readings for the settings page, as the widget's gear does. */
+.gear {
+  all: unset;
+  cursor: pointer;
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0.2rem 0 0.2rem 0.4rem;
+  color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+}
+.gear:hover { color: var(--foreground); }
+.gear:focus-visible { outline: 1px solid var(--border); outline-offset: 2px; }
+
+.card:not(.settings-open) #settings,
+.card.settings-open #flow,
+.card.settings-open #details { display: none; }
+
+.setting-name { color: var(--muted); }
+
+.choices { display: flex; flex-direction: column; gap: 0.3rem; }
+
+.choice {
+  all: unset;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.choice:hover { color: var(--border); }
+.choice:focus-visible { outline: 1px solid var(--border); outline-offset: 2px; }
+
+/* The mark sits in the icon column, so names line up with the rows above. */
+.choice .icon { color: var(--border); }
 
 .headline {
   color: var(--muted);

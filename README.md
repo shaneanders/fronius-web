@@ -39,7 +39,8 @@ docker run -d --name fronius-web --restart unless-stopped -p 8080:8080 \
 ## Settings
 
 All settings come from environment variables (`.env` for both `just dev` and
-Compose). There is no settings page, so nobody on the network can change them.
+Compose). The page's settings (the gear) only choose its Theme, so nobody on the
+network can change these.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -54,6 +55,10 @@ Compose). There is no settings page, so nobody on the network can change them.
 It refreshes itself every poll interval, and with a fresh reading whenever it
 is loaded or comes back into view. Tap the percentage (or press `r`) for a fresh
 reading now. The tab title and icon show the charge.
+
+The gear (or `s`) opens the settings, where you choose the Theme: Tokyo Night
+(the default) or Omarchy's Ristretto. The choice is kept in a cookie, so each
+browser remembers its own. `Esc` goes back.
 
 On an iPhone, open it in Safari and use **Share → Add to Home Screen**: it gets
 the battery icon and opens full screen like an app. Android's **Install app**

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url"
 import { createApp, loadStatic } from "../server/app.js"
 import { createPoller } from "../server/poller.js"
 import { createMockClient } from "../server/inverter.js"
+import { DEFAULT_THEME, THEMES } from "../public/themes.js"
 
 let server
 let base
@@ -51,4 +52,28 @@ test("unknown paths and traversal are 404; writes are refused", async () => {
   assert.equal((await fetch(base + "/../server/main.js")).status, 404)
   assert.equal((await fetch(base + "/%2e%2e/package.json")).status, 404)
   assert.equal((await fetch(base + "/api/state", { method: "POST" })).status, 405)
+})
+
+test("the page is drawn in the Theme its cookie names", async () => {
+  const page = async (cookie) => {
+    const res = await fetch(base + "/", cookie ? { headers: { cookie } } : {})
+    assert.equal(res.headers.get("vary"), "Cookie")
+    return res.text()
+  }
+  const ristretto = await page("other=1; theme=ristretto")
+  assert.match(ristretto, /<html lang="en" data-theme="ristretto">/)
+  assert.match(ristretto, /<meta name="theme-color" content="#211b1b">/)
+  for (const cookie of [undefined, "theme=tokyo-night", "theme=nope", "themes=ristretto"]) {
+    const html = await page(cookie)
+    assert.doesNotMatch(html, /data-theme/, String(cookie))
+    assert.match(html, /<meta name="theme-color" content="#16161e">/, String(cookie))
+  }
+})
+
+test("every Theme has its colours in the stylesheet", async () => {
+  const css = await (await fetch(base + "/style.css")).text()
+  for (const theme of THEMES) {
+    assert.ok(css.includes(`--page: ${theme.page};`), theme.slug)
+    if (theme !== DEFAULT_THEME) assert.ok(css.includes(`[data-theme="${theme.slug}"]`), theme.slug)
+  }
 })

@@ -17,3 +17,5 @@
 **Idle**: A flow below 50 W. Too small to call charging, discharging, importing or exporting.
 
 **Battery details**: Capacity, cell temperature and model of the battery. Optional: not every Inverter reports them.
+
+**Theme**: The set of colours the page is drawn in: Tokyo Night (the default) or Ristretto, after the Omarchy themes of the same names. Chosen per browser and remembered by it.

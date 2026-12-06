@@ -1,4 +1,5 @@
 import * as Model from "./model.js"
+import { COOKIE, COOKIE_MAX_AGE, THEMES, themeFromCookie } from "./themes.js"
 
 // Shows the server's latest snapshot, laid out like the widget's Panel.qml.
 // The server does all talking to the inverter; this only asks the server.
@@ -10,6 +11,7 @@ const SERVER_UNREACHABLE = "Can't reach the Fronius web server"
 let pollSeconds = 30
 let timer = null
 let lastSoc = undefined
+let currentSoc = null
 let refreshing = 0
 
 // Icons that never change, set from the model so the glyphs live in one place.
@@ -55,7 +57,8 @@ function render(snapshot, serverError) {
   }
 
   document.title = live ? `${Math.round(live.soc)}% · Fronius` : "Fronius"
-  updateFavicon(live ? live.soc : null)
+  currentSoc = live ? live.soc : null
+  updateFavicon(currentSoc)
 }
 
 // refresh: ask the server for a fresh Reading rather than its latest one.
@@ -107,9 +110,63 @@ async function updateFavicon(soc) {
 document.addEventListener("keydown", (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
   if (event.key === "r" || event.key === "R") load(true)
+  else if (event.key === "s" || event.key === "S") showSettings(!settingsOpen())
+  else if (event.key === "Escape" && settingsOpen()) showSettings(false)
 })
 
 $("hero").addEventListener("click", () => load(true))
+
+// Settings: the Theme, swapped in for the readings behind the gear, as in the
+// widget. The server already drew the page in the saved Theme.
+
+const GEAR = "󰒓"
+const CLOSE = "󰅖"
+const MARK = "●"
+
+function showSettings(show) {
+  document.querySelector(".card").classList.toggle("settings-open", show)
+  const gear = $("gear")
+  gear.textContent = show ? CLOSE : GEAR
+  gear.title = show ? "Back (Esc)" : "Settings (s)"
+  gear.setAttribute("aria-expanded", String(show))
+  if (show) $("themes").querySelector('[aria-checked="true"]').focus()
+  else if (document.activeElement && document.activeElement.closest("#settings")) gear.focus()
+}
+
+const settingsOpen = () => document.querySelector(".card").classList.contains("settings-open")
+
+function markTheme(slug) {
+  for (const button of $("themes").children) {
+    const current = button.dataset.theme === slug
+    button.setAttribute("aria-checked", String(current))
+    button.querySelector(".icon").textContent = current ? MARK : ""
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme.slug
+  document.cookie = `${COOKIE}=${theme.slug}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax`
+  document.querySelector('meta[name="theme-color"]').content = theme.page
+  markTheme(theme.slug)
+  lastSoc = undefined   // redraw the tab icon in the new accent
+  updateFavicon(currentSoc)
+}
+
+for (const theme of THEMES) {
+  const button = document.createElement("button")
+  button.type = "button"
+  button.className = "choice"
+  button.role = "radio"
+  button.dataset.theme = theme.slug
+  const mark = document.createElement("span")
+  mark.className = "icon"
+  button.append(mark, theme.name)
+  button.addEventListener("click", () => applyTheme(theme))
+  $("themes").append(button)
+}
+markTheme(themeFromCookie(document.cookie).slug)
+
+$("gear").addEventListener("click", () => showSettings(!settingsOpen()))
 
 // Coming back to the tab, or reopening the home screen app (which has no
 // pull-to-reload), shows a fresh reading.

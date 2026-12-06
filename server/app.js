@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative, sep } from "node:path"
+import { DEFAULT_THEME, themeFromCookie } from "../public/themes.js"
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -55,11 +56,24 @@ export function createApp({ poller, files, pollSeconds }) {
 
     const file = files.get(url.pathname)
     if (!file) return send(res, 404, { "Content-Type": "text/plain" }, "Not found\n", req)
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      const body = withTheme(file.body.toString(), themeFromCookie(req.headers.cookie))
+      return send(res, 200, { "Content-Type": file.type, "Cache-Control": "no-cache", Vary: "Cookie" }, body, req)
+    }
     // Fonts and icons rarely change; the rest is small and revalidated so an
     // upgrade shows up on the next load.
     const cache = file.type === "font/woff2" || file.type === "image/png" ? "public, max-age=604800" : "no-cache"
     return send(res, 200, { "Content-Type": file.type, "Cache-Control": cache }, file.body, req)
   }
+}
+
+// The page drawn in the browser's Theme from the first paint: inline scripts
+// are blocked, so the page can't pick it up itself before the CSS applies.
+export function withTheme(html, theme) {
+  if (theme === DEFAULT_THEME) return html
+  return html
+    .replace('<html lang="en">', `<html lang="en" data-theme="${theme.slug}">`)
+    .replace(`<meta name="theme-color" content="${DEFAULT_THEME.page}">`, `<meta name="theme-color" content="${theme.page}">`)
 }
 
 function send(res, status, headers, body, req) {
