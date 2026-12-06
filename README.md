@@ -3,9 +3,12 @@
 A web page showing live stats from a Fronius inverter on your local network:
 battery charge, solar, battery, home and grid power, stored energy, battery
 temperature, and an estimate of when the battery will be full or reach its
-reserve. It is the popup from the
-[omarchy-fronius](https://github.com/shaneanders/omarchy-fronius) bar widget,
-with the same icons, wording and maths, served to any browser on the network.
+reserve.
+
+<p>
+  <img src="docs/screenshot-tokyo-night.png" alt="The page in the Tokyo Night theme: 48% charge, discharging 1.24 kW, empty in 6h 25m, with power flow and battery details" width="49%">
+  <img src="docs/screenshot-ristretto.png" alt="The same page in the Ristretto theme" width="49%">
+</p>
 
 It is **read-only**. The server sends only `GET` requests to the inverter's
 Solar API and cannot change any inverter setting. The page has no login: run it
